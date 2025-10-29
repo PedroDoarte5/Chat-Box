@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot Academia PowerFit</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .chat-container {
+            width: 100%;
+            max-width: 800px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+        }
+        
+        .chat-header {
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .chat-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .chat-header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .chat-body {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-color: #f5f7fa;
+        }
+        
+        .message {
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            line-height: 1.4;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .bot-message {
+            align-self: flex-start;
+            background-color: #e3e8f0;
+            border-bottom-left-radius: 5px;
+            color: #333;
+        }
+        
+        .user-message {
+            align-self: flex-end;
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .option-btn {
+            padding: 10px 15px;
+            background-color: #1a2a6c;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        
+        .option-btn:hover {
+            background-color: #152252;
+            transform: translateY(-2px);
+        }
+        
+        .chat-footer {
+            padding: 15px 20px;
+            background-color: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            font-size: 1rem;
+        }
+        
+        .chat-input:focus {
+            border-color: #1a2a6c;
+        }
+        
+        .send-btn {
+            padding: 12px 25px;
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .send-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .schedule-table th, .schedule-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .schedule-table th {
+            background-color: #1a2a6c;
+            color: white;
+        }
+        
+        .schedule-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .success-message {
+            color: #2e7d32;
+            font-weight: bold;
+        }
+        
+        .error-message {
+            color: #c62828;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 600px) {
+            .chat-container {
+                height: 95vh;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+            
+            .options {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>🏋️ Academia PowerFit</h1>
+            <p>Seu assistente virtual de academia</p>
+        </div>
+        
+        <div class="chat-body" id="chatBody">
+            <!-- As mensagens serão adicionadas aqui via JavaScript -->
+        </div>
+        
+        <div class="chat-footer">
+            <input type="text" class="chat-input" id="userInput" placeholder="Digite sua mensagem...">
+            <button class="send-btn" id="sendBtn">Enviar</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatBody = document.getElementById('chatBody');
+            const userInput = document.getElementById('userInput');
+            const sendBtn = document.getElementById('sendBtn');
+            
+            // Estado do chatbot
+            let currentStep = 'mainMenu';
+            let appointmentData = {};
+            
+            // Inicializar chatbot
+            showBotMessage("🏋️ Bem-vindo à Academia PowerFit! Como posso ajudar você hoje?");
+            showMainMenu();
+            
+            // Enviar mensagem ao clicar no botão
+            sendBtn.addEventListener('click', sendMessage);
+            
+            // Enviar mensagem ao pressionar Enter
+            userInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            function sendMessage() {
+                const message = userInput.value.trim();
+                if (message === '') return;
+                
+                showUserMessage(message);
+                userInput.value = '';
+                
+                // Processar a mensagem do usuário
+                processUserInput(message);
+            }
+            
+            function showUserMessage(message) {
+                const messageElement = document.createElement('div');
+                messageElement.classList.add('message', 'user-message');
+                messageElement.textContent = message;
+                chatBody.appendChild(messageElement);
+                scrollToBottom();
+            }
+            
+            function showBotMessage(message, isHTML = false) {
+                const messageElement = document.createElement('div');
+                messageElement.classList.add('message', 'bot-message');
+                
+                if (isHTML) {
+                    messageElement.innerHTML = message;
+                } else {
+                    messageElement.textContent = message;
+                }
+                
+                chatBody.appendChild(messageElement);
+                scrollToBottom();
+            }
+            
+            function scrollToBottom() {
+                chatBody.scrollTop = chatBody.scrollHeight;
+            }
+            
+            function showMainMenu() {
+                const optionsHTML = `
+                    <div class="options">
+                        <button class="option-btn" data-option="1">Agendar aula experimental</button>
+                        <button class="option-btn" data-option="2">Cancelar agendamento</button>
+                        <button class="option-btn" data-option="3">Ver horários das aulas</button>
+                        <button class="option-btn" data-option="4">Sair</button>
+                    </div>
+                `;
+                
+                showBotMessage("Selecione uma opção:" + optionsHTML, true);
+                
+                // Adicionar event listeners aos botões
+                document.querySelectorAll('.option-btn').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const option = this.getAttribute('data-option');
+                        handleOptionSelection(option);
+                    });
+                });
+            }
+            
+            function handleOptionSelection(option) {
+                switch(option) {
+                    case '1':
+                        currentStep = 'scheduleDay';
+                        showBotMessage("📅 Ótimo! Vamos agendar sua aula experimental. Em qual dia você gostaria de agendar?");
+                        showDayOptions();
+                        break;
+                    case '2':
+                        showBotMessage("Para cancelar um agendamento, entre em contato conosco pelo telefone (11) 1234-5678 ou pelo WhatsApp (11) 98765-4321.");
+                        showMainMenu();
+                        break;
+                    case '3':
+                        showClassSchedule();
+                        break;
+                    case '4':
+                        showBotMessage("💪 Obrigado por usar a PowerFit! Volte sempre!");
+                        setTimeout(() => {
+                            chatBody.innerHTML = '';
+                            showBotMessage("🏋️ Bem-vindo à Academia PowerFit! Como posso ajudar você hoje?");
+                            showMainMenu();
+                        }, 2000);
+                        break;
+                    default:
+                        showBotMessage("❌ Opção inválida. Tente novamente.");
+                        showMainMenu();
+                }
+            }
+            
+            function showDayOptions() {
+                const daysHTML = `
+                    <div class="options">
+                        <button class="option-btn" data-day="1">Segunda-feira</button>
+                        <button class="option-btn" data-day="2">Terça-feira</button>
+                        <button class="option-btn" data-day="3">Quarta-feira</button>
+                        <button class="option-btn" data-day="4">Quinta-feira</button>
+                        <button class="option-btn" data-day="5">Sexta-feira</button>
+                    </div>
+                `;
+                
+                showBotMessage("Selecione um dia:" + daysHTML, true);
+                
+                document.querySelectorAll('[data-day]').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const day = this.getAttribute('data-day');
+                        appointmentData.day = day;
+                        currentStep = 'scheduleTime';
+                        showTimeOptions(day);
+                    });
+                });
+            }
+            
+            function showTimeOptions(day) {
+                const daysMap = {
+                    '1': 'Segunda-feira',
+                    '2': 'Terça-feira',
+                    '3': 'Quarta-feira',
+                    '4': 'Quinta-feira',
+                    '5': 'Sexta-feira'
+                };
+                
+                const timesHTML = `
+                    <div class="options">
+                        <button class="option-btn" data-time="1">09:00</button>
+                        <button class="option-btn" data-time="2">11:00</button>
+                        <button class="option-btn" data-time="3">14:00</button>
+                        <button class="option-btn" data-time="4">16:00</button>
+                    </div>
+                `;
+                
+                showBotMessage(`🕒 Agora escolha o horário para ${daysMap[day]}:` + timesHTML, true);
+                
+                document.querySelectorAll('[data-time]').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const time = this.getAttribute('data-time');
+                        appointmentData.time = time;
+                        confirmAppointment();
+                    });
+                });
+            }
+            
+            function confirmAppointment() {
+                const daysMap = {
+                    '1': 'Segunda-feira',
+                    '2': 'Terça-feira',
+                    '3': 'Quarta-feira',
+                    '4': 'Quinta-feira',
+                    '5': 'Sexta-feira'
+                };
+                
+                const timesMap = {
+                    '1': '09:00',
+                    '2': '11:00',
+                    '3': '14:00',
+                    '4': '16:00'
+                };
+                
+                const dayName = daysMap[appointmentData.day];
+                const timeValue = timesMap[appointmentData.time];
+                
+                showBotMessage(`✅ Confirmar agendamento:<br>
+                <strong>Dia:</strong> ${dayName}<br>
+                <strong>Horário:</strong> ${timeValue}<br><br>
+                Deseja confirmar?`, true);
+                
+                const confirmHTML = `
+                    <div class="options">
+                        <button class="option-btn" data-confirm="yes">Sim, confirmar</button>
+                        <button class="option-btn" data-confirm="no">Não, cancelar</button>
+                    </div>
+                `;
+                
+                showBotMessage(confirmHTML, true);
+                
+                document.querySelectorAll('[data-confirm]').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const confirm = this.getAttribute('data-confirm');
+                        
+                        if (confirm === 'yes') {
+                            showBotMessage(`<span class="success-message">✅ Aula experimental agendada com sucesso para ${dayName} às ${timeValue}!</span><br><br>Traga um documento de identificação e venha com roupas confortáveis.`, true);
+                            currentStep = 'mainMenu';
+                            setTimeout(() => showMainMenu(), 3000);
+                        } else {
+                            showBotMessage("Agendamento cancelado.");
+                            currentStep = 'mainMenu';
+                            showMainMenu();
+                        }
+                    });
+                });
+            }
+            
+            function showClassSchedule() {
+                const scheduleHTML = `
+                    <table class="schedule-table">
+                        <thead>
+                            <tr>
+                                <th>Dia</th>
+                                <th>Aula</th>
+                                <th>Horário</th>
+                                <th>Instrutor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Segunda</td>
+                                <td>Musculação</td>
+                                <td>06:00 - 22:00</td>
+                                <td>Carlos</td>
+                            </tr>
+                            <tr>
+                                <td>Terça</td>
+                                <td>Yoga</td>
+                                <td>08:00 - 09:00</td>
+                                <td>Ana</td>
+                            </tr>
+                            <tr>
+                                <td>Quarta</td>
+                                <td>Pilates</td>
+                                <td>10:00 - 11:00</td>
+                                <td>Mariana</td>
+                            </tr>
+                            <tr>
+                                <td>Quinta</td>
+                                <td>Spinning</td>
+                                <td>18:00 - 19:00</td>
+                                <td>Roberto</td>
+                            </tr>
+                            <tr>
+                                <td>Sexta</td>
+                                <td>Funcional</td>
+                                <td>07:00 - 08:00</td>
+                                <td>Paulo</td>
+                            </tr>
+                            <tr>
+                                <td>Sábado</td>
+                                <td>Alongamento</td>
+                                <td>09:00 - 10:00</td>
+                                <td>Julia</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                `;
+                
+                showBotMessage("📋 Confira nossa grade de horários:" + scheduleHTML, true);
+                showMainMenu();
+            }
+            
+            function processUserInput(input) {
+                // Processamento de entrada de texto (para complementar os botões)
+                const lowerInput = input.toLowerCase();
+                
+                if (currentStep === 'mainMenu') {
+                    if (lowerInput.includes('agendar') || lowerInput.includes('1')) {
+                        handleOptionSelection('1');
+                    } else if (lowerInput.includes('cancelar') || lowerInput.includes('2')) {
+                        handleOptionSelection('2');
+                    } else if (lowerInput.includes('horário') || lowerInput.includes('3')) {
+                        handleOptionSelection('3');
+                    } else if (lowerInput.includes('sair') || lowerInput.includes('4')) {
+                        handleOptionSelection('4');
+                    } else {
+                        showBotMessage("Não entendi. Por favor, selecione uma das opções abaixo:");
+                        showMainMenu();
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
